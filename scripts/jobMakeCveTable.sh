@@ -4,6 +4,7 @@
 LOC=$JENKINS_HOME/userContent
 CVE_TSV_FILE=$LOC/cveTable.tsv
 CVE_HTML_FILE=$LOC/cveTable.html
+CVE_STATS_FILE=$LOC/cveStats.txt
 CVE_URL=https://ossindex.sonatype.org/vulnerability
 BUILD_URL=$JENKINS_URL/job/cve/job
 
@@ -451,6 +452,17 @@ writeToHtml() {
         outCve "$lastScore" "$lastCve" "$moduleList" "$ownerList"
     fi
 
+    if [[ $lastCve == "" ]]; then
+        local total="unknown"
+        if [[ -f "$CVE_STATS_FILE" ]]; then
+            total=$(< "$CVE_STATS_FILE")
+        fi
+        echo "            <tr><td colspan='5' style='text-align:center; padding:20px; color:#555; font-style:italic;'>"
+        echo "                ${total} CVE(s) detected across all projects &mdash; none have a score &ge; 7.0.<br/>"
+        echo "                <small>Last scanned: $(date -u '+%Y-%m-%d %H:%M UTC')</small>"
+        echo "            </td></tr>"
+    fi
+
     writeHtmlTableTrailer
     writeHtmlTrailer
 }
@@ -463,6 +475,14 @@ if [[ $1 == tsv ]]; then
 
     echo "Writing to $CVE_TSV_FILE"
     writeToTsv > "$CVE_TSV_FILE"
+
+    # Write total unique CVE count (all scores, pre-filter) for use by the html report.
+    uniqueCveCount=$(for key in "${!cves[@]}"; do
+        IFS='|' read -r -a a <<< "$key"
+        echo "${a[1]}"
+    done | sort -u | wc -l | tr -d ' ')
+    echo "$uniqueCveCount" > "$CVE_STATS_FILE"
+    echo "Total unique CVEs found (all scores): $uniqueCveCount"
 
 elif [[ $1 == html ]]; then
     echo "Writing to $CVE_HTML_FILE"
