@@ -276,6 +276,8 @@ scanForCves() {
             -v '_:cvssV3/_:baseScore' \
             -o '|' \
             -v '_:cvssV2/_:score' \
+            -o '|' \
+            -v '_:severity' \
             -n \
             "$name")
 
@@ -294,12 +296,23 @@ scanForCves() {
             k="${cveArray[0]}"
             v3="${cveArray[1]}"
             v2="${cveArray[2]}"
+            severity="${cveArray[3],,}"
 
             if [[ $v3 == "" ]]; then
             	v3="0.0"
             fi
             if [[ $v2 == "" ]]; then
             	v2="0.0"
+            fi
+
+            # RetireJS CVEs have no numeric CVSS score — derive one from the text severity label.
+            if [[ "$v3" == "0.0" && "$v2" == "0.0" && -n "$severity" ]]; then
+                case "$severity" in
+                    critical) v3="9.5" ;;
+                    high)     v3="8.0" ;;
+                    medium)   v3="5.0" ;;
+                    low)      v3="2.0" ;;
+                esac
             fi
 
             v2bigger=$(echo "$v2 >= $v3" | bc)
