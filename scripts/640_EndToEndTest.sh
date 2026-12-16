@@ -20,6 +20,7 @@ if [[ -d cypress ]]; then
         if [[ ${JOB_NAME} =~ ^e2euat.*$ ]]; then
             echo "    \"URL_LOGIN\": \"https://uat-ims.${SNOMED_TOOLS_URL}/#/login?serviceReferer=\","
             echo "    \"URL_BROWSER\": \"https://uat-browser.${SNOMED_TOOLS_URL}\","
+            echo "    \"URL_BROWSER_V2\": \"https://uat-browser-v2.${SNOMED_TOOLS_URL}\","
             echo "    \"URL_AUTHORING\": \"https://uat-authoring.${SNOMED_TOOLS_URL}\","
 			echo "    \"URL_CRS\": \"https://uat-request.${SNOMED_TOOLS_URL}\","
 			echo "    \"URL_RMP\": \"https://uat-rmp.${SNOMED_TOOLS_URL}\","
@@ -34,6 +35,7 @@ if [[ -d cypress ]]; then
         else
             echo "    \"URL_LOGIN\": \"https://dev-ims.${SNOMED_TOOLS_URL}/#/login?serviceReferer=\","
             echo "    \"URL_BROWSER\": \"https://dev-browser.${SNOMED_TOOLS_URL}\","
+            echo "    \"URL_BROWSER_V2\": \"https://dev-browser-v2.${SNOMED_TOOLS_URL}\","
             echo "    \"URL_AUTHORING\": \"https://dev-authoring.${SNOMED_TOOLS_URL}\","
 			echo "    \"URL_CRS\": \"https://dev-request.${SNOMED_TOOLS_URL}\","
 			echo "    \"URL_RMP\": \"https://dev-rmp.${SNOMED_TOOLS_URL}\","
