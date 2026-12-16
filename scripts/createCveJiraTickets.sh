@@ -144,6 +144,10 @@ createNewTicket() {
         }'
     )
 
+    if [[ -n "$CVE_ASSIGNEE_ACCOUNT_ID" ]]; then
+        jsonData=$(echo "$jsonData" | jq --arg id "$CVE_ASSIGNEE_ACCOUNT_ID" '.fields.assignee = {accountId: $id}')
+    fi
+
     if [[ $HOST =~ prod-jenkins* ]]; then
             local response
             response=$(echo "$jsonData" | curl -s -u "$JIRA_API_KEY" \
